@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>가까운 이웃에게 묻기 | AI 실험 노트</title>
+<link rel="stylesheet" href="assets/css/main.css">
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="index.html"><span class="dot" aria-hidden="true"></span>AI 실험 노트</a>
+  <div class="toggles">
+    <button class="toggle" data-toggle="teacher" aria-pressed="false">교사 모드</button>
+    <button class="toggle" data-toggle="projector" aria-pressed="false">큰 화면</button>
+  </div>
+</header>
+
+<main class="lesson">
+  <div class="lesson-head">
+    <p class="lesson-place"><b>2차시</b>실험 3 / 6</p>
+    <h1>가까운 이웃에게 묻기</h1>
+    <p class="lead">동아리 홍보 부스에 새 친구가 왔습니다. 운동을 좋아하는 정도와 그림을 좋아하는 정도만 보고, 축구부와 미술부 중 어디가 어울릴지 맞혀 봅시다. 방법은 간단해요. 비슷한 친구들이 어디에 들어갔는지 보면 됩니다.</p>
+  </div>
+
+  <div class="lab">
+    <section class="stage" aria-labelledby="s1">
+      <div class="stage-title">
+        <h2 id="s1">새 친구(별)를 끌어서 옮겨 보세요</h2>
+        <p class="stage-hint">빈 곳을 누르면 선택한 동아리 학생이 추가되고, 점을 누르면 지워집니다.</p>
+      </div>
+      <canvas id="plot" class="plot square" style="max-width:640px;margin:0 auto" role="img" aria-label="동아리 학생 분포와 새 친구 위치"></canvas>
+      <div class="legend"><span><i style="background:var(--red)"></i>축구부</span><span><i style="background:var(--blue)"></i>미술부</span><span>★ 새 친구</span></div>
+
+      <div class="controls">
+        <div class="control">
+          <label for="k">k: 물어볼 이웃 수 <output id="kOut">3</output></label>
+          <input id="k" type="range" min="1" max="15" step="2" value="3">
+        </div>
+        <div class="control" style="flex:0 1 auto">
+          <span class="label" id="teamLabel">추가할 학생</span>
+          <div class="segmented" role="group" aria-labelledby="teamLabel">
+            <button data-team="red" aria-pressed="true">축구부</button>
+            <button data-team="blue" aria-pressed="false">미술부</button>
+          </div>
+        </div>
+      </div>
+      <div class="controls">
+        <button class="btn" id="map" aria-pressed="false">영역 지도 보기</button>
+        <button class="btn" id="noise">헷갈리는 학생 섞기</button>
+        <button class="btn" id="clear">모두 지우기</button>
+        <button class="btn" id="resetData">처음 데이터로</button>
+      </div>
+
+      <div class="readout">
+        <div class="stat"><span class="k">이웃들의 투표</span><span class="v" id="vote">-</span></div>
+        <div class="stat"><span class="k">추천 동아리</span><span class="v" id="answer">-</span></div>
+      </div>
+    </section>
+
+    <aside class="notebook">
+      <div class="note">
+        <h3>k-최근접 이웃</h3>
+        <p><span class="term">k-최근접 이웃</span><span class="en"> k-Nearest Neighbors</span>은 새 데이터와 가장 가까운 데이터 k개를 찾아 다수결로 정하는 방법입니다.</p>
+        <p>이미 답(동아리)이 붙어 있는 데이터로 배우기 때문에 <span class="term">지도학습</span><span class="en"> Supervised Learning</span>이라고 해요. 답을 맞히는 문제의 종류는 <span class="term">분류</span><span class="en"> Classification</span>입니다.</p>
+        <p>k처럼 사람이 미리 정해 주는 값을 <span class="term">하이퍼파라미터</span>라고 부릅니다. k를 바꾸면 같은 데이터로도 다른 답이 나올 수 있어요.</p>
+        <details class="formula">
+          <summary>거리는 어떻게 잴까?</summary>
+          <div class="math">거리 = √((x₁ − x₂)² + (y₁ − y₂)²)</div>
+          <p style="font-size:var(--step--1)">중학교에서 배운 두 점 사이의 거리 공식과 같습니다. 특징이 3개, 100개로 늘어나도 같은 방식으로 계산해요.</p>
+        </details>
+      </div>
+
+      <div class="note">
+        <div class="mission-head"><h3>미션</h3><span class="mission-count" data-mission-count></span></div>
+        <ul class="missions">
+          <li class="mission" data-id="knn-1"><span class="txt">투표가 아슬아슬하게 갈리는 곳 찾기</span><span class="hint">한 표 차이로 결정되는 위치</span></li>
+          <li class="mission" data-id="knn-2"><span class="txt">k만 바꿔서 추천 동아리 뒤집기</span></li>
+          <li class="mission" data-id="knn-3"><span class="txt">영역 지도를 켜고 k=1과 k=15 비교하기</span></li>
+        </ul>
+      </div>
+
+      <div class="note think">
+        <h3>생각해 보기</h3>
+        <ol>
+          <li>k=1일 때 영역 지도는 왜 울퉁불퉁할까요? 헷갈리는 학생을 섞으면 어떻게 되나요?</li>
+          <li>k를 짝수로 하면 어떤 문제가 생길까요?</li>
+          <li>운동과 그림 말고 어떤 특징을 더 넣으면 추천이 정확해질까요? 넣으면 안 되는 특징도 있을까요?</li>
+        </ol>
+      </div>
+
+      <div class="teacher-note">
+        <h3>교사 메모 (약 20분)</h3>
+        <p>k=1은 데이터 하나하나에 너무 민감해서 경계가 복잡해집니다(과대적합). k가 매우 크면 거의 다수 쪽으로만 답합니다(과소적합). 영역 지도로 이 차이를 눈으로 비교하게 하세요.</p>
+        <p>마지막 질문은 성별·외모처럼 쓰면 안 되는 특징과 편향 이야기로 이어갈 수 있습니다.</p>
+      </div>
+    </aside>
+  </div>
+
+  <nav class="pager" aria-label="실험 이동">
+    <a href="lab2-regression.html">이전 실험: 점수를 예측하는 직선</a>
+    <a href="lab4-kmeans.html">다음 실험: 정답 없이 무리 짓기</a>
+  </nav>
+</main>
+
+<script src="assets/js/common.js"></script>
+<script src="assets/js/lab3-knn.js"></script>
+</body>
+</html>

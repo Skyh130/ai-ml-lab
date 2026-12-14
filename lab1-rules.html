@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>규칙 만들기와 규칙 배우기 | AI 실험 노트</title>
+<link rel="stylesheet" href="assets/css/main.css">
+<style>
+  .compare { display: grid; grid-template-columns: 1fr; gap: 0.6rem; margin: 0.5rem 0 1rem; }
+  .flow { display: flex; align-items: center; gap: 0.4rem; flex-wrap: wrap; font-size: var(--step--1); font-weight: 700; }
+  .flow span { border: 2px solid var(--ink); border-radius: 6px; padding: 0.1rem 0.5rem; background: var(--paper); }
+  .flow span.out { background: var(--marker); }
+  .flow em { font-style: normal; color: var(--ink-faint); }
+  .flow .who { min-width: 5.5em; color: var(--ink-soft); }
+  .msgs { list-style: none; padding: 0 !important; margin: 0; display: grid; gap: 0.45rem; }
+  .msgs li { border: 2px solid var(--ink); border-radius: 12px 12px 12px 3px; padding: 0.35rem 0.7rem; background: var(--paper); font-size: var(--step--1); }
+  .msgs li.spam { border-color: var(--red); }
+  .msgs mark { background: rgba(240, 67, 90, 0.18); color: var(--red); font-weight: 700; padding: 0 0.15em; border-radius: 3px; }
+  .msgs .cnt { float: right; color: var(--ink-faint); font-weight: 700; margin-left: 0.5rem; }
+  .rule-sentence { font-size: var(--step-1); font-weight: 700; margin: 0.75rem 0 0; }
+  .rule-sentence output { display: inline-block; min-width: 1.6em; text-align: center; background: var(--ink); color: var(--white); border-radius: 6px; padding: 0 0.3em; }
+</style>
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="index.html"><span class="dot" aria-hidden="true"></span>AI 실험 노트</a>
+  <div class="toggles">
+    <button class="toggle" data-toggle="teacher" aria-pressed="false">교사 모드</button>
+    <button class="toggle" data-toggle="projector" aria-pressed="false">큰 화면</button>
+  </div>
+</header>
+
+<main class="lesson">
+  <div class="lesson-head">
+    <p class="lesson-place"><b>1차시</b>실험 1 / 6</p>
+    <h1>스팸 문자, 누가 규칙을 정할까?</h1>
+    <p class="lead">스팸 문자에는 ‘무료’, ‘당첨’, ‘클릭’ 같은 단어가 자주 나옵니다. 의심 단어가 몇 개 이상이면 스팸이라고 할지, 먼저 내가 정해 보고 다음에는 컴퓨터에게 맡겨 봅시다.</p>
+  </div>
+
+  <div class="lab">
+    <section class="stage" aria-labelledby="s1">
+      <div class="stage-title">
+        <h2 id="s1">문자 60개를 단어 수대로 줄 세우기</h2>
+        <p class="stage-hint">점 하나가 문자 하나입니다. 선 오른쪽은 스팸으로 판정됩니다.</p>
+      </div>
+      <canvas id="plot" class="plot wide" role="img" aria-label="의심 단어 수에 따른 문자 분포"></canvas>
+      <div class="legend"><span><i style="background:var(--red)"></i>실제 스팸</span><span><i style="background:var(--blue)"></i>실제 정상 문자</span></div>
+
+      <p class="rule-sentence">내 규칙: 의심 단어가 <output id="thOut">3</output>개 이상이면 스팸</p>
+      <div class="controls">
+        <div class="control">
+          <label for="th">기준 단어 수 <output id="thOut2">3</output></label>
+          <input id="th" type="range" min="0" max="11" step="1" value="3">
+        </div>
+        <button class="btn primary" id="learn">컴퓨터가 규칙 찾기</button>
+        <button class="btn" id="test">새 문자 20개로 시험하기</button>
+      </div>
+
+      <div class="readout">
+        <div class="stat"><span class="k">맞힌 비율 (정확도)</span><span class="v" id="acc">-</span></div>
+        <div class="stat"><span class="k">정상 문자를 스팸으로</span><span class="v" id="fp">-</span></div>
+        <div class="stat"><span class="k">스팸을 놓침</span><span class="v" id="fn">-</span></div>
+      </div>
+
+      <h3 style="margin-top:1.5rem">기준마다 정확도는 얼마일까?</h3>
+      <p class="stage-hint">‘컴퓨터가 규칙 찾기’를 누르면 컴퓨터가 모든 기준을 하나씩 시험해 막대를 채웁니다.</p>
+      <canvas id="sweep" class="plot short" style="aspect-ratio:7/2" role="img" aria-label="기준별 정확도 막대그래프"></canvas>
+      <p id="testResult" class="stage-hint" style="margin-top:0.75rem" aria-live="polite"></p>
+    </section>
+
+    <aside class="notebook">
+      <div class="note">
+        <h3>두 가지 방법</h3>
+        <div class="compare">
+          <div class="flow"><span class="who" style="border:0;background:none;padding:0">보통 프로그램</span><span>규칙</span><em>+</em><span>데이터</span><em>→</em><span class="out">답</span></div>
+          <div class="flow"><span class="who" style="border:0;background:none;padding:0">기계학습</span><span>데이터</span><em>+</em><span>답</span><em>→</em><span class="out">규칙</span></div>
+        </div>
+        <p><span class="term">기계학습</span><span class="en"> Machine Learning</span>은 사람이 규칙을 직접 쓰지 않고, 답이 붙은 데이터를 보여 주면 컴퓨터가 규칙을 찾는 방법입니다.</p>
+        <p>여기서 컴퓨터가 한 일은 단순합니다. 가능한 기준을 전부 시험해 보고 가장 많이 맞힌 기준을 고릅니다. 이렇게 ‘가장 잘 맞는 규칙을 찾는 과정’을 <span class="term">학습</span>이라고 합니다.</p>
+      </div>
+
+      <div class="note">
+        <h3>이런 문자들이에요</h3>
+        <ul class="msgs">
+          <li class="spam"><span class="cnt">4개</span>[<mark>당첨</mark>] <mark>무료</mark> 쿠폰 도착! 지금 <mark>클릭</mark>하고 <mark>혜택</mark> 받기</li>
+          <li><span class="cnt">0개</span>내일 수행평가 몇 시까지 내야 해?</li>
+          <li><span class="cnt">2개</span>학원 <mark>이벤트</mark> 안내: 친구 데려오면 <mark>무료</mark> 간식</li>
+          <li class="spam"><span class="cnt">1개</span>고객님 택배가 보류되었습니다 <mark>링크</mark> 확인</li>
+        </ul>
+        <p style="margin-top:0.75rem;font-size:var(--step--1);color:var(--ink-soft)">세 번째는 정상인데 단어가 2개, 네 번째는 스팸인데 단어가 1개입니다. 그래서 어떤 기준을 골라도 완벽하게 나누기는 어렵습니다.</p>
+      </div>
+
+      <div class="note">
+        <div class="mission-head"><h3>미션</h3><span class="mission-count" data-mission-count></span></div>
+        <ul class="missions">
+          <li class="mission" data-id="rules-1"><span class="txt">내 규칙으로 정확도 85% 이상 만들기</span></li>
+          <li class="mission" data-id="rules-2"><span class="txt">컴퓨터에게 규칙 찾게 하기</span></li>
+          <li class="mission" data-id="rules-3"><span class="txt">처음 보는 문자로 시험해 보기</span><span class="hint">공부한 문제와 시험 문제는 다를 수 있어요.</span></li>
+        </ul>
+      </div>
+
+      <div class="note think">
+        <h3>생각해 보기</h3>
+        <ol>
+          <li>정상 문자를 스팸함에 넣는 실수와 스팸을 놓치는 실수 중 어느 쪽이 더 곤란할까요? 그렇다면 기준을 어느 쪽으로 옮기겠어요?</li>
+          <li>컴퓨터가 찾은 규칙이 새 문자에서도 똑같이 잘 맞았나요? 차이가 난다면 왜일까요?</li>
+          <li>단어 수 말고 어떤 정보를 더 쓰면 스팸을 더 잘 거를 수 있을까요?</li>
+        </ol>
+      </div>
+
+      <div class="teacher-note">
+        <h3>교사 메모 (약 15분)</h3>
+        <p>도입 질문: “스팸 필터를 만든다면 어떤 규칙을 쓸까?” 학생 답을 칠판에 적은 뒤 슬라이더 실습으로 넘어갑니다.</p>
+        <p>컴퓨터가 찾는 기준은 4개이고 학습 데이터 정확도는 87%, 새 문자 시험 정확도는 90%입니다. 학습 때와 시험 때 점수가 다르게 나오는 점을 짚어 ‘일반화’라는 말을 미리 소개해 두면 2차시 이후가 쉬워집니다.</p>
+        <p>오차 유형 두 가지(정상→스팸, 스팸→정상)는 이후 의료 진단 같은 사례로 확장할 수 있습니다.</p>
+      </div>
+    </aside>
+  </div>
+
+  <nav class="pager" aria-label="실험 이동">
+    <a href="index.html">실험 목록</a>
+    <a href="lab2-regression.html">다음 실험: 점수를 예측하는 직선</a>
+  </nav>
+</main>
+
+<script src="assets/js/common.js"></script>
+<script src="assets/js/lab1-rules.js"></script>
+</body>
+</html>

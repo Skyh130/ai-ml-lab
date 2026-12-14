@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>정답 없이 무리 짓기 | AI 실험 노트</title>
+<link rel="stylesheet" href="assets/css/main.css">
+<style>
+  .phase { display: flex; gap: 0.5rem; flex-wrap: wrap; margin-top: 1rem; }
+  .phase span { border: 2px solid var(--ink); border-radius: 999px; padding: 0.15rem 0.8rem; font-weight: 700; font-size: var(--step--1); color: var(--ink-soft); background: var(--white); }
+  .phase span.on { background: var(--marker); color: var(--ink); }
+</style>
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="index.html"><span class="dot" aria-hidden="true"></span>AI 실험 노트</a>
+  <div class="toggles">
+    <button class="toggle" data-toggle="teacher" aria-pressed="false">교사 모드</button>
+    <button class="toggle" data-toggle="projector" aria-pressed="false">큰 화면</button>
+  </div>
+</header>
+
+<main class="lesson">
+  <div class="lesson-head">
+    <p class="lesson-place"><b>2차시</b>실험 4 / 6</p>
+    <h1>축제 간식 부스는 어디에 둘까?</h1>
+    <p class="lead">운동장 지도에 학생들이 모여 있는 위치가 찍혀 있습니다. 간식 부스 k개를 놓아서 모든 학생이 가장 가까운 부스까지 적게 걷게 하려면, 부스를 어디에 둬야 할까요? 이번에는 정답이 주어지지 않습니다.</p>
+  </div>
+
+  <div class="lab">
+    <section class="stage" aria-labelledby="s1">
+      <div class="stage-title">
+        <h2 id="s1">운동장 지도</h2>
+        <p class="stage-hint">빈 곳을 누르면 학생이 추가됩니다. ◆가 간식 부스예요.</p>
+      </div>
+      <canvas id="plot" class="plot" role="img" aria-label="운동장의 학생 위치와 간식 부스"></canvas>
+      <div class="phase" aria-live="polite">
+        <span id="p1">① 학생들이 가장 가까운 부스를 고른다</span>
+        <span id="p2">② 부스를 자기 손님들의 한가운데로 옮긴다</span>
+      </div>
+
+      <div class="controls">
+        <div class="control">
+          <label for="k">부스 수 k <output id="kOut">3</output></label>
+          <input id="k" type="range" min="2" max="6" step="1" value="3">
+        </div>
+        <button class="btn" id="init">부스 아무 데나 놓기</button>
+      </div>
+      <div class="controls">
+        <button class="btn primary" id="step">한 단계 진행</button>
+        <button class="btn" id="auto">끝까지 자동으로</button>
+        <button class="btn" id="newData">학생 위치 새로 만들기</button>
+      </div>
+
+      <div class="readout">
+        <div class="stat"><span class="k">반복 횟수</span><span class="v" id="iter">0</span></div>
+        <div class="stat"><span class="k">평균 걷는 거리</span><span class="v" id="dist">-</span></div>
+        <div class="stat"><span class="k">상태</span><span class="v" id="status" style="font-size:var(--step-1)">부스를 놓아 주세요</span></div>
+      </div>
+      <p id="history" class="stage-hint" style="margin-top:0.75rem"></p>
+    </section>
+
+    <aside class="notebook">
+      <div class="note">
+        <h3>k-평균 군집</h3>
+        <p>앞 실험에서는 축구부, 미술부라는 <strong>정답</strong>이 있었죠. 여기에는 정답이 없습니다. 컴퓨터는 데이터만 보고 비슷한 것끼리 묶어요. 이런 방식을 <span class="term">비지도학습</span><span class="en"> Unsupervised Learning</span>, 묶는 일을 <span class="term">군집</span><span class="en"> Clustering</span>이라고 합니다.</p>
+        <p><span class="term">k-평균</span><span class="en"> k-Means</span>은 아래 두 단계를 더 이상 바뀌지 않을 때까지 되풀이합니다.</p>
+        <ol>
+          <li>각 데이터는 가장 가까운 중심을 고른다.</li>
+          <li>각 중심은 자기를 고른 데이터들의 평균 위치로 옮긴다.</li>
+        </ol>
+        <p>쇼핑몰이 비슷한 손님끼리 묶어 상품을 추천하거나, 사진 속 비슷한 색을 묶을 때도 이 방법을 씁니다.</p>
+      </div>
+
+      <div class="note">
+        <div class="mission-head"><h3>미션</h3><span class="mission-count" data-mission-count></span></div>
+        <ul class="missions">
+          <li class="mission" data-id="km-1"><span class="txt">‘한 단계 진행’만 눌러서 끝까지 가 보기</span></li>
+          <li class="mission" data-id="km-2"><span class="txt">같은 학생들인데 결과가 달라지는 경우 찾기</span><span class="hint">부스를 다시 아무 데나 놓고 비교해 보세요.</span></li>
+          <li class="mission" data-id="km-3"><span class="txt">부스 수를 바꿔 가며 평균 거리 비교하기</span></li>
+        </ul>
+      </div>
+
+      <div class="note think">
+        <h3>생각해 보기</h3>
+        <ol>
+          <li>부스를 처음에 어디 놓느냐에 따라 결과가 달라졌나요? 더 좋은 결과를 얻으려면 어떻게 하면 될까요?</li>
+          <li>부스 수를 늘리면 평균 거리는 계속 줄어듭니다. 그렇다면 부스를 학생 수만큼 놓는 게 최선일까요?</li>
+          <li>컴퓨터가 묶은 무리에 이름을 붙이는 건 누구의 몫일까요?</li>
+        </ol>
+      </div>
+
+      <div class="teacher-note">
+        <h3>교사 메모 (약 20분)</h3>
+        <p>3차시 전에 지도학습과 비지도학습의 차이를 정리하는 시간입니다. “정답이 있나 없나” 한 가지 질문으로 구분하게 하세요.</p>
+        <p>초기 위치에 따라 지역 최솟값에 빠지는 현상은 데이터를 새로 만들고 k=4~5에서 여러 번 시도하면 잘 보입니다. 실제로는 여러 번 돌려서 가장 좋은 결과를 고른다고 설명할 수 있습니다.</p>
+        <p>질문 2는 ‘k를 정하는 기준’으로, 비용(부스 운영비)과 편의(걷는 거리)의 균형이라는 현실적인 답을 끌어내면 좋습니다.</p>
+      </div>
+    </aside>
+  </div>
+
+  <nav class="pager" aria-label="실험 이동">
+    <a href="lab3-knn.html">이전 실험: 가까운 이웃에게 묻기</a>
+    <a href="lab5-neural.html">다음 실험: 인공 뉴런과 신경망</a>
+  </nav>
+</main>
+
+<script src="assets/js/common.js"></script>
+<script src="assets/js/lab4-kmeans.js"></script>
+</body>
+</html>

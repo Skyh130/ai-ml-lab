@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>활동지 | AI 실험 노트</title>
+<link rel="stylesheet" href="assets/css/main.css">
+<style>
+  body { background: var(--paper-deep); }
+  .sheet { max-width: 210mm; margin: 1.5rem auto 3rem; background: var(--white); border: 2px solid var(--ink); padding: 14mm 16mm; }
+  .sheet h1 { font-size: 2.2rem; margin-bottom: 0.25rem; }
+  .who { display: flex; gap: 1.5rem; justify-content: flex-end; font-weight: 700; margin-bottom: 1rem; }
+  .who span { min-width: 6em; border-bottom: 1.5px solid var(--ink); }
+  .period { break-before: page; }
+  .period:first-of-type { break-before: auto; }
+  .period > h2 { font-size: 1.6rem; border-bottom: 3px solid var(--ink); padding-bottom: 0.3rem; margin-top: 1.5rem; }
+  .exp h3 { font-family: var(--font-body); font-weight: 800; font-size: 1.15rem; margin: 1.25rem 0 0.4rem; }
+  .q { margin: 0 0 0.6rem; font-size: 1rem; }
+  .lines { height: 4.2em; background-image: linear-gradient(transparent calc(1.4em - 1px), var(--grid-strong) 1px); background-size: 100% 1.4em; margin-bottom: 0.9rem; }
+  .print-bar { max-width: 210mm; margin: 1.5rem auto 0; display: flex; justify-content: space-between; align-items: center; gap: 1rem; }
+  @media print {
+    body { background: none; }
+    .print-bar { display: none; }
+    .sheet { border: 0; margin: 0; padding: 0; max-width: none; }
+    .lines { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  }
+</style>
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="index.html"><span class="dot" aria-hidden="true"></span>AI 실험 노트</a>
+  <div class="toggles">
+    <button class="toggle" data-toggle="teacher" aria-pressed="false">교사 모드</button>
+    <button class="toggle" data-toggle="projector" aria-pressed="false">큰 화면</button>
+  </div>
+</header>
+
+<div class="print-bar">
+  <a href="index.html">실험 목록으로</a>
+  <button class="btn primary" onclick="window.print()">인쇄하기</button>
+</div>
+
+<article class="sheet">
+  <h1>기계는 어떻게 배울까? 활동지</h1>
+  <p class="who">반 <span></span> 번호 <span></span></p>
+
+  <section class="period">
+    <h2>1차시. 데이터에서 규칙 찾기</h2>
+    <div class="exp">
+      <h3>실험 1. 스팸 문자, 누가 규칙을 정할까?</h3>
+      <p class="q">1. 정상 문자를 스팸함에 넣는 실수와 스팸을 놓치는 실수 중 어느 쪽이 더 곤란할까요? 그렇다면 기준을 어느 쪽으로 옮기겠어요?</p><div class="lines"></div>
+      <p class="q">2. 컴퓨터가 찾은 규칙이 새 문자에서도 똑같이 잘 맞았나요? 차이가 난다면 왜일까요?</p><div class="lines"></div>
+      <p class="q">3. 단어 수 말고 어떤 정보를 더 쓰면 스팸을 더 잘 거를 수 있을까요?</p><div class="lines"></div>
+    </div>
+    <div class="exp">
+      <h3>실험 2. 공부 시간으로 점수를 예측하는 직선</h3>
+      <p class="q">1. ‘조금씩’과 ‘적당히’는 결국 같은 직선에 도착하나요? 걸린 시간은 어떻게 다른가요?</p><div class="lines"></div>
+      <p class="q">2. 이상한 점 하나가 직선을 얼마나 바꿨나요? 데이터에 잘못된 기록이 섞이면 어떤 일이 생길까요?</p><div class="lines"></div>
+      <p class="q">3. 20시간 공부하면 몇 점이라고 예측할까요? 그 예측을 믿을 수 있나요?</p><div class="lines"></div>
+    </div>
+  </section>
+
+  <section class="period">
+    <h2>2차시. 정답이 있을 때와 없을 때</h2>
+    <div class="exp">
+      <h3>실험 3. 가까운 이웃에게 묻기</h3>
+      <p class="q">1. k=1일 때 영역 지도는 왜 울퉁불퉁할까요? 헷갈리는 학생을 섞으면 어떻게 되나요?</p><div class="lines"></div>
+      <p class="q">2. k를 짝수로 하면 어떤 문제가 생길까요?</p><div class="lines"></div>
+      <p class="q">3. 운동과 그림 말고 어떤 특징을 더 넣으면 추천이 정확해질까요? 넣으면 안 되는 특징도 있을까요?</p><div class="lines"></div>
+    </div>
+    <div class="exp">
+      <h3>실험 4. 축제 간식 부스는 어디에 둘까?</h3>
+      <p class="q">1. 부스를 처음에 어디 놓느냐에 따라 결과가 달라졌나요? 더 좋은 결과를 얻으려면 어떻게 하면 될까요?</p><div class="lines"></div>
+      <p class="q">2. 부스 수를 늘리면 평균 거리는 계속 줄어듭니다. 그렇다면 부스를 학생 수만큼 놓는 게 최선일까요?</p><div class="lines"></div>
+      <p class="q">3. 컴퓨터가 묶은 무리에 이름을 붙이는 건 누구의 몫일까요?</p><div class="lines"></div>
+    </div>
+  </section>
+
+  <section class="period">
+    <h2>3차시. 신경망과 딥러닝</h2>
+    <div class="exp">
+      <h3>실험 5. 뉴런 하나에서 신경망까지</h3>
+      <p class="q">1. 1부에서 XOR이 풀리지 않은 이유를 그림으로 설명해 보세요. 2부에서는 무엇을 바꾸니 XOR이 풀렸나요?</p><div class="lines" style="height:7em"></div>
+      <p class="q">2. 뉴런을 많이 넣을수록 항상 좋은가요? 학습 정확도와 시험 정확도를 함께 보고 답해 보세요.</p><div class="lines"></div>
+      <p class="q">3. 학습률이 너무 크거나 작을 때 손실 그래프는 각각 어떤 모양이었나요?</p><div class="lines"></div>
+    </div>
+    <div class="exp">
+      <h3>실험 6. 내 손글씨를 알아보는 신경망</h3>
+      <p class="q">1. 신경망이 틀린 글씨에는 어떤 공통점이 있었나요? 학습한 6만 장과 무엇이 달랐을까요?</p><div class="lines"></div>
+      <p class="q">2. 숫자가 아닌 그림(별, 하트)을 그려도 신경망은 0~9 중 하나를 답합니다. 왜 그럴까요?</p><div class="lines"></div>
+      <p class="q">3. 이 신경망을 우리 반 글씨로 더 잘 맞히게 하려면 무엇이 필요할까요?</p><div class="lines"></div>
+    </div>
+  </section>
+</article>
+
+<script src="assets/js/common.js"></script>
+</body>
+</html>

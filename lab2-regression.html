@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>점수를 예측하는 직선 | AI 실험 노트</title>
+<link rel="stylesheet" href="assets/css/main.css">
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="index.html"><span class="dot" aria-hidden="true"></span>AI 실험 노트</a>
+  <div class="toggles">
+    <button class="toggle" data-toggle="teacher" aria-pressed="false">교사 모드</button>
+    <button class="toggle" data-toggle="projector" aria-pressed="false">큰 화면</button>
+  </div>
+</header>
+
+<main class="lesson">
+  <div class="lesson-head">
+    <p class="lesson-place"><b>1차시</b>실험 2 / 6</p>
+    <h1>공부 시간으로 점수를 예측하는 직선</h1>
+    <p class="lead">친구들의 공부 시간과 시험 점수를 모았습니다. 점들 사이를 가장 잘 지나는 직선을 찾으면, 처음 보는 친구의 점수도 예측할 수 있어요.</p>
+  </div>
+
+  <div class="lab">
+    <section class="stage" aria-labelledby="s1">
+      <div class="stage-title">
+        <h2 id="s1">점과 직선 사이의 거리 줄이기</h2>
+        <p class="stage-hint">빈 곳을 누르면 점이 생기고, 점을 누르면 지워집니다.</p>
+      </div>
+      <canvas id="plot" class="plot" role="img" aria-label="공부 시간과 점수 산점도와 예측 직선"></canvas>
+      <div class="legend"><span><i style="background:var(--blue)"></i>친구 한 명의 기록</span><span><i style="background:var(--red);border-radius:0;height:3px;vertical-align:0.25em"></i>오차 (예측과 실제의 차이)</span></div>
+
+      <div class="controls">
+        <div class="control">
+          <label for="w">기울기: 1시간 더 하면 <output id="wOut"></output></label>
+          <input id="w" type="range" min="-5" max="15" step="0.1" value="2">
+        </div>
+        <div class="control">
+          <label for="b">절편: 0시간일 때 점수 <output id="bOut"></output></label>
+          <input id="b" type="range" min="0" max="100" step="0.5" value="70">
+        </div>
+      </div>
+
+      <div class="readout">
+        <div class="stat"><span class="k">평균 오차 (MSE)</span><span class="v" id="mse">-</span></div>
+        <div class="stat"><span class="k">7시간 공부하면 예상 점수</span><span class="v" id="pred">-</span></div>
+        <div class="stat"><span class="k">학습 횟수</span><span class="v" id="steps">0</span></div>
+      </div>
+
+      <h3 style="margin-top:1.5rem">컴퓨터가 직선을 조금씩 고치게 하기</h3>
+      <div class="controls" style="margin-top:0.25rem">
+        <div class="control" style="flex:0 1 auto">
+          <span class="label" id="lrLabel">학습률 (한 번에 고치는 정도)</span>
+          <div class="segmented" role="group" aria-labelledby="lrLabel" id="lr">
+            <button data-lr="0.002" aria-pressed="false">조금씩</button>
+            <button data-lr="0.008" aria-pressed="true">적당히</button>
+            <button data-lr="0.045" aria-pressed="false">너무 크게</button>
+          </div>
+        </div>
+        <button class="btn primary" id="train">학습 시작</button>
+        <button class="btn" id="reset">직선 처음으로</button>
+      </div>
+      <canvas id="loss" class="plot short" style="margin-top:1rem" role="img" aria-label="학습 횟수에 따른 오차 그래프"></canvas>
+      <p id="msg" class="stage-hint" style="margin-top:0.5rem" aria-live="polite"></p>
+    </section>
+
+    <aside class="notebook">
+      <div class="note">
+        <h3>무엇을 하는 걸까?</h3>
+        <p>직선 하나는 <strong>기울기</strong>와 <strong>절편</strong>, 두 숫자로 정해집니다. 컴퓨터가 할 일은 이 두 숫자를 잘 고르는 것뿐이에요.</p>
+        <p>빨간 선이 각 친구의 <span class="term">오차</span>입니다. 오차를 제곱해서 평균 낸 값을 <span class="term">손실</span><span class="en"> Loss</span>이라고 부르고, 학습은 손실을 줄이는 방향으로 숫자를 조금씩 고치는 일입니다.</p>
+        <p>이렇게 내리막길을 따라 한 걸음씩 내려가는 방법을 <span class="term">경사하강법</span><span class="en"> Gradient Descent</span>이라고 합니다. 한 걸음의 크기가 <span class="term">학습률</span>이에요.</p>
+        <details class="formula">
+          <summary>수식으로 보기</summary>
+          <div class="math">예측 ŷ = w·x + b</div>
+          <div class="math">손실 = (1/n) Σ (ŷ − y)²</div>
+          <div class="math">w ← w − 학습률 × ∂손실/∂w</div>
+          <p style="font-size:var(--step--1)">∂손실/∂w는 “w를 아주 조금 늘리면 손실이 얼마나 변하나”를 뜻합니다. 손실이 늘어나는 방향의 반대로 움직이면 손실이 줄어요.</p>
+        </details>
+      </div>
+
+      <div class="note">
+        <div class="mission-head"><h3>미션</h3><span class="mission-count" data-mission-count></span></div>
+        <ul class="missions">
+          <li class="mission" data-id="reg-1"><span class="txt">슬라이더만으로 평균 오차를 80 아래로</span></li>
+          <li class="mission" data-id="reg-2"><span class="txt">컴퓨터 학습으로 오차를 가장 작게</span><span class="hint">오차 그래프가 평평해질 때까지 기다려 보세요.</span></li>
+          <li class="mission" data-id="reg-3"><span class="txt">학습률이 너무 크면 어떻게 되는지 보기</span></li>
+          <li class="mission" data-id="reg-4"><span class="txt">이상한 점을 하나 찍고 다시 학습하기</span><span class="hint">예: 0시간 공부했는데 100점인 친구</span></li>
+        </ul>
+      </div>
+
+      <div class="note think">
+        <h3>생각해 보기</h3>
+        <ol>
+          <li>‘조금씩’과 ‘적당히’는 결국 같은 직선에 도착하나요? 걸린 시간은 어떻게 다른가요?</li>
+          <li>이상한 점 하나가 직선을 얼마나 바꿨나요? 데이터에 잘못된 기록이 섞이면 어떤 일이 생길까요?</li>
+          <li>20시간 공부하면 몇 점이라고 예측할까요? 그 예측을 믿을 수 있나요?</li>
+        </ol>
+      </div>
+
+      <div class="teacher-note">
+        <h3>교사 메모 (약 25분)</h3>
+        <p>먼저 학생들이 손으로 직선을 맞추게 해서 “오차를 줄인다”는 감각을 잡은 뒤, 같은 일을 컴퓨터가 자동으로 한다는 흐름으로 연결합니다.</p>
+        <p>‘너무 크게’를 고르면 직선이 튀다가 오차가 폭발합니다. 학습률이 크다고 빨리 배우는 게 아니라는 점을 강조해 주세요.</p>
+        <p>마지막 질문(20시간)은 데이터 범위를 벗어난 예측(외삽)의 위험을 다룹니다. 점수는 100점을 넘을 수 없다는 점에서 모델의 한계를 이야기할 수 있습니다.</p>
+      </div>
+    </aside>
+  </div>
+
+  <nav class="pager" aria-label="실험 이동">
+    <a href="lab1-rules.html">이전 실험: 스팸 문자 규칙</a>
+    <a href="lab3-knn.html">다음 실험: 가까운 이웃에게 묻기</a>
+  </nav>
+</main>
+
+<script src="assets/js/common.js"></script>
+<script src="assets/js/lab2-regression.js"></script>
+</body>
+</html>

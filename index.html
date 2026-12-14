@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI 실험 노트: 기계학습과 딥러닝 원리 실습</title>
+<meta name="description" content="고등학교 인공지능기초 수업용 기계학습·딥러닝 원리 실습 웹앱">
+<link rel="stylesheet" href="assets/css/main.css">
+<style>
+  .hero { max-width: 1280px; margin: 0 auto; padding: clamp(2rem, 5vw, 4rem) clamp(1rem, 3vw, 2rem) 2rem; display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: clamp(1.5rem, 4vw, 3.5rem); align-items: center; }
+  .hero h1 { font-size: clamp(3rem, 7vw, 5.5rem); line-height: 1.05; margin-bottom: 1.25rem; }
+  .hero h1 span { display: block; }
+  .hero .lead { max-width: 32rem; }
+  .hero-actions { display: flex; gap: 0.75rem; flex-wrap: wrap; margin-top: 1.5rem; }
+  .hero-actions a { text-decoration: none; }
+  .live { background: var(--white); border: 2px solid var(--ink); border-radius: var(--radius-m); padding: 0.9rem; box-shadow: 8px 8px 0 var(--ink); }
+  .live canvas { display: block; width: 100%; aspect-ratio: 1; border-radius: var(--radius-s); }
+  .live p { margin: 0.6rem 0 0; font-size: var(--step--1); font-weight: 700; color: var(--ink-soft); display: flex; justify-content: space-between; gap: 1rem; }
+  .live p output { color: var(--ink); font-variant-numeric: tabular-nums; }
+
+  .course { max-width: 1280px; margin: 0 auto; padding: 1rem clamp(1rem, 3vw, 2rem) 4rem; }
+  .course > h2 { font-size: var(--step-3); }
+  .periods { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--gap); counter-reset: none; }
+  .period { background: var(--white); border: 2px solid var(--ink); border-radius: var(--radius-m); padding: 1.25rem; display: flex; flex-direction: column; }
+  .period-no { font-family: var(--font-display); font-size: var(--step-4); line-height: 1; margin: 0; }
+  .period-no small { font-size: 0.45em; margin-left: 0.15em; }
+  .period h3 { font-size: var(--step-1); font-family: var(--font-body); font-weight: 800; margin: 0.5rem 0 1rem; }
+  .exp { display: block; text-decoration: none; color: var(--ink); border-top: 2px dashed var(--grid-strong); padding: 0.9rem 0; }
+  .exp:last-child { padding-bottom: 0; }
+  .exp strong { display: block; font-size: var(--step-1); line-height: 1.3; }
+  .exp:hover strong { color: var(--blue); text-decoration: underline; text-underline-offset: 4px; }
+  .exp .what { display: block; color: var(--ink-soft); font-size: var(--step--1); margin-top: 0.2rem; }
+  .exp .terms { display: flex; flex-wrap: wrap; gap: 0.3rem; margin-top: 0.5rem; }
+  .exp .terms span { font-size: 0.78rem; font-weight: 700; padding: 0.05rem 0.5rem; border-radius: 999px; background: var(--paper-deep); color: var(--ink-soft); }
+  .progress { display: flex; gap: 4px; margin-top: 0.6rem; align-items: center; }
+  .progress i { width: 18px; height: 8px; border-radius: 2px; border: 1.5px solid var(--ink); background: var(--white); }
+  .progress i.on { background: var(--marker); }
+  .progress em { font-style: normal; font-size: 0.78rem; font-weight: 700; color: var(--ink-faint); margin-left: 0.35rem; }
+
+  .foot { max-width: 1280px; margin: 0 auto; padding: 0 clamp(1rem, 3vw, 2rem) 3rem; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 1rem 2rem; align-items: start; color: var(--ink-soft); font-size: var(--step--1); }
+  .foot .actions { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+  .foot a.btn { text-decoration: none; }
+
+  @media (max-width: 960px) {
+    .hero { grid-template-columns: 1fr; }
+    .live { max-width: 30rem; }
+    .periods { grid-template-columns: 1fr; }
+    .foot { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="index.html"><span class="dot" aria-hidden="true"></span>AI 실험 노트</a>
+  <div class="toggles">
+    <button class="toggle" data-toggle="teacher" aria-pressed="false">교사 모드</button>
+    <button class="toggle" data-toggle="projector" aria-pressed="false">큰 화면</button>
+  </div>
+</header>
+
+<section class="hero">
+  <div>
+    <h1><span>기계는</span><span>어떻게</span><span>배울까?</span></h1>
+    <p class="lead">스팸 문자 거르기부터 손글씨 숫자 인식까지, 여섯 가지 실험으로 기계학습과 딥러닝이 움직이는 원리를 직접 만져 봅니다. 설치도 로그인도 필요 없어요.</p>
+    <div class="hero-actions">
+      <a class="btn primary" href="lab1-rules.html">첫 실험 시작하기</a>
+      <a class="btn" href="#course">전체 실험 보기</a>
+    </div>
+  </div>
+  <figure class="live" style="margin:0">
+    <canvas id="hero" role="img" aria-label="나선 모양 데이터를 학습하며 경계가 바뀌는 신경망"></canvas>
+    <p><span>지금 이 신경망이 나선 모양을 배우는 중</span><span>학습 <output id="heroEpoch">0</output>회</span></p>
+  </figure>
+</section>
+
+<section class="course" id="course" aria-labelledby="courseTitle">
+  <h2 id="courseTitle">3차시 실험 순서</h2>
+  <div class="periods">
+    <article class="period">
+      <p class="period-no">1<small>차시</small></p>
+      <h3>데이터에서 규칙 찾기</h3>
+      <a class="exp" href="lab1-rules.html">
+        <strong>스팸 문자, 누가 규칙을 정할까?</strong>
+        <span class="what">기준을 직접 정해 본 뒤, 컴퓨터가 찾은 규칙과 비교합니다.</span>
+        <span class="terms"><span>기계학습</span><span>학습</span><span>정확도</span></span>
+        <span class="progress" data-missions="rules-1,rules-2,rules-3"></span>
+      </a>
+      <a class="exp" href="lab2-regression.html">
+        <strong>공부 시간으로 점수를 예측하는 직선</strong>
+        <span class="what">오차를 줄이는 방향으로 직선이 스스로 움직이는 모습을 봅니다.</span>
+        <span class="terms"><span>선형 회귀</span><span>손실</span><span>경사하강법</span><span>학습률</span></span>
+        <span class="progress" data-missions="reg-1,reg-2,reg-3,reg-4"></span>
+      </a>
+    </article>
+    <article class="period">
+      <p class="period-no">2<small>차시</small></p>
+      <h3>정답이 있을 때와 없을 때</h3>
+      <a class="exp" href="lab3-knn.html">
+        <strong>가까운 이웃에게 묻기</strong>
+        <span class="what">새 친구에게 어울리는 동아리를 비슷한 친구들의 다수결로 정합니다.</span>
+        <span class="terms"><span>지도학습</span><span>분류</span><span>k-최근접 이웃</span></span>
+        <span class="progress" data-missions="knn-1,knn-2,knn-3"></span>
+      </a>
+      <a class="exp" href="lab4-kmeans.html">
+        <strong>축제 간식 부스는 어디에 둘까?</strong>
+        <span class="what">정답 없이 학생들의 위치만 보고 무리를 짓습니다.</span>
+        <span class="terms"><span>비지도학습</span><span>군집</span><span>k-평균</span></span>
+        <span class="progress" data-missions="km-1,km-2,km-3"></span>
+      </a>
+    </article>
+    <article class="period">
+      <p class="period-no">3<small>차시</small></p>
+      <h3>신경망과 딥러닝</h3>
+      <a class="exp" href="lab5-neural.html">
+        <strong>뉴런 하나에서 신경망까지</strong>
+        <span class="what">뉴런 하나로 논리 회로를 만들고, 층을 쌓아 복잡한 경계를 학습시킵니다.</span>
+        <span class="terms"><span>인공 뉴런</span><span>은닉층</span><span>딥러닝</span><span>과대적합</span></span>
+        <span class="progress" data-missions="nn-1,nn-2,nn-3,nn-4,nn-5,nn-6"></span>
+      </a>
+      <a class="exp" href="lab6-digits.html">
+        <strong>내 손글씨를 알아보는 신경망</strong>
+        <span class="what">직접 쓴 숫자를 신경망이 읽고, 안에서 어떤 뉴런이 반응하는지 봅니다.</span>
+        <span class="terms"><span>이미지 인식</span><span>확률</span><span>학습 데이터</span></span>
+        <span class="progress" data-missions="dg-1,dg-2,dg-3"></span>
+      </a>
+    </article>
+  </div>
+</section>
+
+<footer class="foot">
+  <div>
+    <p>이 사이트는 이름이나 개인정보를 받지 않습니다. 모든 계산은 여러분의 기기 안에서 이뤄지고, 미션 기록은 지금 쓰는 브라우저에만 저장돼요.</p>
+    <div class="teacher-note" style="margin-top:1rem">
+      <h3>교사 안내</h3>
+      <p>‘교사 모드’를 켜면 각 실험 페이지에 수업 흐름, 예상 시간, 지도 포인트가 나타납니다. ‘큰 화면’은 빔프로젝터용으로 글자를 키웁니다.</p>
+      <p>차시당 실험 두 개(약 40분)를 기준으로 구성했습니다. 활동지는 각 실험의 ‘생각해 보기’ 질문을 모은 인쇄용 페이지입니다.</p>
+    </div>
+  </div>
+  <div class="actions">
+    <a class="btn small" href="worksheet.html">활동지 인쇄하기</a>
+    <button class="btn small" id="resetAll">미션 기록 지우기</button>
+  </div>
+</footer>
+
+<script src="assets/js/common.js"></script>
+<script src="assets/js/nn.js"></script>
+<script>
+(function () {
+  // 실험별 미션 진행 막대
+  function paint() {
+    document.querySelectorAll(".progress").forEach((el) => {
+      const ids = el.dataset.missions.split(",");
+      const n = ids.filter(Lab.isDone).length;
+      el.innerHTML = ids.map((id) => "<i class='" + (Lab.isDone(id) ? "on" : "") + "'></i>").join("") + "<em>미션 " + n + "/" + ids.length + "</em>";
+    });
+  }
+  paint();
+  document.getElementById("resetAll").addEventListener("click", () => {
+    if (confirm("이 브라우저에 저장된 미션 기록을 모두 지울까요?")) { Lab.resetAll(); Lab.state.digitsRight = []; Lab.save(); paint(); Lab.toast("미션 기록을 지웠어요"); }
+  });
+
+  // 첫 화면: 나선을 배우는 신경망
+  const cv = document.getElementById("hero"), out = document.getElementById("heroEpoch");
+  const rand = Lab.seeded(3);
+  const data = NN.makeData("spiral", 160, 0.15, rand);
+  const X = data.map((p) => [p.x / 6, p.y / 6]), Y = data.map((p) => p.label);
+  let net = new NN.Net([2, 8, 8, 1], "tanh", Lab.seeded(9)), epoch = 0;
+  const g = 48, off = document.createElement("canvas"); off.width = g; off.height = g;
+  const oc = off.getContext("2d");
+
+  function draw() {
+    const r = cv.getBoundingClientRect(), dpr = Math.min(devicePixelRatio || 1, 2);
+    if (cv.width !== Math.round(r.width * dpr)) { cv.width = Math.round(r.width * dpr); cv.height = Math.round(r.height * dpr); }
+    const c = cv.getContext("2d"); c.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const img = oc.createImageData(g, g);
+    for (let j = 0; j < g; j++) for (let i = 0; i < g; i++) {
+      const p = net.predict([-1 + (i + 0.5) / g * 2, 1 - (j + 0.5) / g * 2]);
+      const t = Math.abs(p - 0.5) * 2 * 0.55, col = p > 0.5 ? [47, 107, 255] : [240, 67, 90], k = (j * g + i) * 4;
+      img.data[k] = 255 + (col[0] - 255) * t; img.data[k + 1] = 255 + (col[1] - 255) * t; img.data[k + 2] = 255 + (col[2] - 255) * t; img.data[k + 3] = 255;
+    }
+    oc.putImageData(img, 0, 0);
+    c.imageSmoothingEnabled = true; c.drawImage(off, 0, 0, r.width, r.height);
+    c.strokeStyle = "rgba(23,35,59,0.08)"; c.lineWidth = 1;
+    for (let k = 1; k < 12; k++) { const x = r.width * k / 12, y = r.height * k / 12; c.beginPath(); c.moveTo(x, 0); c.lineTo(x, r.height); c.moveTo(0, y); c.lineTo(r.width, y); c.stroke(); }
+    data.forEach((p) => {
+      c.beginPath(); c.arc((p.x / 6 + 1) / 2 * r.width, (1 - p.y / 6) / 2 * r.height, Math.max(3, r.width / 95), 0, Math.PI * 2);
+      c.fillStyle = p.label ? Lab.C.blue : Lab.C.red; c.fill(); c.lineWidth = 1.5; c.strokeStyle = "#fff"; c.stroke();
+    });
+    out.textContent = epoch;
+  }
+
+  function train() {
+    for (let s = 0; s < X.length; s += 10) net.trainBatch(X.slice(s, s + 10), Y.slice(s, s + 10), 0.3);
+    epoch++;
+  }
+
+  let visible = true;
+  new IntersectionObserver((es) => { visible = es[0].isIntersecting; }).observe(cv);
+  function loop() {
+    if (visible) {
+      train(); draw();
+      if (epoch >= 900) { net = new NN.Net([2, 8, 8, 1], "tanh", Lab.seeded(epoch)); epoch = 0; }
+    }
+    requestAnimationFrame(loop);
+  }
+  if (Lab.reduceMotion) { for (let i = 0; i < 600; i++) train(); draw(); }
+  else loop();
+  new ResizeObserver(draw).observe(cv);
+})();
+</script>
+</body>
+</html>

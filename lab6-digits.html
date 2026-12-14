@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>손글씨 숫자 알아보기 | AI 실험 노트</title>
+<link rel="stylesheet" href="assets/css/main.css">
+<style>
+  .digit-lab { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 1.25rem; align-items: start; }
+  @media (max-width: 640px) { .digit-lab { grid-template-columns: 1fr; } }
+  #pad { width: 100%; aspect-ratio: 1; display: block; background: var(--white); border: 3px solid var(--ink); border-radius: var(--radius-m); touch-action: none; cursor: crosshair;
+    background-image: linear-gradient(var(--grid) 1px, transparent 1px), linear-gradient(90deg, var(--grid) 1px, transparent 1px); background-size: 10% 10%; }
+  .bars { display: grid; gap: 0.3rem; }
+  .bar { display: grid; grid-template-columns: 1.6rem 1fr 3.2rem; align-items: center; gap: 0.5rem; font-variant-numeric: tabular-nums; }
+  .bar b { font-family: var(--font-display); font-size: var(--step-1); text-align: center; font-weight: 400; }
+  .bar .track { height: 1.25rem; background: var(--paper-deep); border-radius: 4px; overflow: hidden; border: 1.5px solid var(--ink); }
+  .bar .fill { height: 100%; width: 0; background: var(--ink-faint); transition: width 0.15s; }
+  .bar.top .fill { background: var(--green); }
+  .bar.top b { color: var(--green); }
+  .bar span { font-size: var(--step--1); color: var(--ink-soft); text-align: right; font-weight: 700; }
+  .guess { display: flex; align-items: baseline; gap: 0.75rem; margin-bottom: 0.75rem; }
+  .guess .big { font-family: var(--font-display); font-size: 5rem; line-height: 1; min-width: 1ch; }
+  .inside { display: grid; grid-template-columns: auto auto auto; gap: 1.25rem; align-items: end; justify-content: start; margin-top: 1.25rem; flex-wrap: wrap; }
+  @media (max-width: 640px) { .inside { grid-template-columns: auto auto; } }
+  .inside figure { margin: 0; }
+  .inside figcaption { font-size: var(--step--1); font-weight: 700; color: var(--ink-soft); margin-top: 0.3rem; }
+  .inside canvas { display: block; image-rendering: pixelated; border: 2px solid var(--ink); border-radius: 4px; background: #000; }
+  .feedback { display: flex; gap: 0.5rem; flex-wrap: wrap; margin-top: 1rem; }
+  .tally { font-size: var(--step--1); color: var(--ink-soft); margin-top: 0.5rem; }
+</style>
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="index.html"><span class="dot" aria-hidden="true"></span>AI 실험 노트</a>
+  <div class="toggles">
+    <button class="toggle" data-toggle="teacher" aria-pressed="false">교사 모드</button>
+    <button class="toggle" data-toggle="projector" aria-pressed="false">큰 화면</button>
+  </div>
+</header>
+
+<main class="lesson">
+  <div class="lesson-head">
+    <p class="lesson-place"><b>3차시</b>실험 6 / 6</p>
+    <h1>내 손글씨를 알아보는 신경망</h1>
+    <p class="lead">이 신경망은 사람들이 쓴 숫자 이미지 6만 장을 보고 미리 학습했습니다. 0부터 9까지 숫자를 하나 써 보세요. 이 페이지에서 계산이 모두 끝나서, 그린 그림은 어디에도 저장되거나 전송되지 않아요.</p>
+  </div>
+
+  <div class="lab">
+    <section class="stage" aria-labelledby="s1">
+      <div class="stage-title">
+        <h2 id="s1">칸 안에 숫자 하나 쓰기</h2>
+        <p class="stage-hint">마우스, 손가락, 펜 모두 됩니다.</p>
+      </div>
+      <div class="digit-lab">
+        <div>
+          <canvas id="pad" width="280" height="280" aria-label="숫자를 그리는 칸"></canvas>
+          <div class="controls">
+            <button class="btn primary" id="clear">지우고 다시 쓰기</button>
+          </div>
+        </div>
+        <div>
+          <div class="guess" aria-live="polite"><span class="big" id="guess">?</span><span id="conf" style="font-weight:700;color:var(--ink-soft)">숫자를 써 주세요</span></div>
+          <div class="bars" id="bars"></div>
+          <div class="feedback">
+            <button class="btn small" id="right" disabled>맞았어요</button>
+            <button class="btn small" id="wrong" disabled>틀렸어요</button>
+          </div>
+          <p class="tally" id="tally"></p>
+        </div>
+      </div>
+
+      <h3 style="margin-top:1.75rem">신경망 안을 들여다보기</h3>
+      <p class="stage-hint">밝은 칸일수록 그 뉴런이 강하게 반응한 것입니다. 숫자를 바꿔 쓰면 켜지는 뉴런도 달라져요.</p>
+      <div class="inside">
+        <figure><canvas id="input28" width="28" height="28" style="width:112px;height:112px"></canvas><figcaption>입력 28×28 = 784칸</figcaption></figure>
+        <figure><canvas id="h1" width="16" height="8" style="width:192px;height:96px"></canvas><figcaption>은닉층 1: 뉴런 128개</figcaption></figure>
+        <figure><canvas id="h2" width="8" height="8" style="width:96px;height:96px"></canvas><figcaption>은닉층 2: 뉴런 64개</figcaption></figure>
+      </div>
+    </section>
+
+    <aside class="notebook">
+      <div class="note">
+        <h3>컴퓨터가 보는 숫자</h3>
+        <p>컴퓨터에게 이미지는 숫자 표입니다. 내가 쓴 글씨를 가로세로 28칸으로 줄이면 784개의 밝기 값이 되고, 이것이 신경망의 입력이에요.</p>
+        <p>784개 → 128개 → 64개 → 10개로 층을 지나며 정보가 정리되고, 마지막 10개 뉴런이 0부터 9까지 각 숫자일 <span class="term">확률</span>을 냅니다.</p>
+        <p>이 신경망에는 가중치가 약 11만 개 있습니다. 앞 실험의 놀이터와 원리는 같고 크기만 커요. 사람이 쓴 규칙은 하나도 없고, 모두 데이터로부터 학습한 값입니다.</p>
+        <details class="formula">
+          <summary>어떻게 학습했나요?</summary>
+          <p style="font-size:var(--step--1);margin-top:0.5rem">MNIST라는 공개 손글씨 데이터 6만 장을 20번 반복해서 보여 주며 경사하강법으로 가중치를 고쳤습니다. 처음 보는 1만 장으로 시험했을 때 약 98.8%를 맞혔어요. 글씨를 조금씩 돌리고 기울이고 옮긴 그림도 함께 보여 줘서, 삐뚤게 쓴 글씨에도 강해지도록 했습니다.</p>
+        </details>
+      </div>
+
+      <div class="note">
+        <div class="mission-head"><h3>미션</h3><span class="mission-count" data-mission-count></span></div>
+        <ul class="missions">
+          <li class="mission" data-id="dg-1"><span class="txt">서로 다른 숫자 5개를 맞히게 하기</span><span class="hint">맞으면 ‘맞았어요’를 눌러 주세요.</span></li>
+          <li class="mission" data-id="dg-2"><span class="txt">신경망이 틀리는 글씨 찾기</span></li>
+          <li class="mission" data-id="dg-3"><span class="txt">신경망을 망설이게 만들기</span><span class="hint">가장 높은 확률이 50% 아래</span></li>
+        </ul>
+      </div>
+
+      <div class="note think">
+        <h3>생각해 보기</h3>
+        <ol>
+          <li>신경망이 틀린 글씨에는 어떤 공통점이 있었나요? 학습한 6만 장과 무엇이 달랐을까요?</li>
+          <li>숫자가 아닌 그림(별, 하트)을 그려도 신경망은 0~9 중 하나를 답합니다. 왜 그럴까요?</li>
+          <li>이 신경망을 우리 반 글씨로 더 잘 맞히게 하려면 무엇이 필요할까요?</li>
+        </ol>
+      </div>
+
+      <div class="teacher-note">
+        <h3>교사 메모 (약 20분)</h3>
+        <p>칸 가운데에 크게 쓰면 잘 맞힙니다. 일부러 아주 얇게, 칸 구석에, 옆으로 눕혀 쓰게 하면 틀리는 사례를 쉽게 모을 수 있습니다.</p>
+        <p>질문 2는 ‘모델은 배운 것 안에서만 답한다’는 한계, 질문 3은 데이터 수집과 재학습으로 연결됩니다. 실제 서비스의 AI가 특정 집단의 데이터를 적게 학습했을 때 생기는 편향 문제로 마무리하면 좋습니다.</p>
+        <p>숫자는 학생 기기에서만 계산되고 서버로 전송되지 않습니다.</p>
+      </div>
+    </aside>
+  </div>
+
+  <nav class="pager" aria-label="실험 이동">
+    <a href="lab5-neural.html">이전 실험: 뉴런 하나에서 신경망까지</a>
+    <a href="index.html">실험 목록으로</a>
+  </nav>
+</main>
+
+<script src="assets/js/common.js"></script>
+<script src="assets/model/digits.js"></script>
+<script src="assets/js/lab6-digits.js"></script>
+</body>
+</html>
